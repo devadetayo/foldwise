@@ -1,0 +1,35 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "allowJs": false,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "atomattr": [
+        "./types/atomattr.d.ts"
+      ],
+      "atomattr/react": [
+        "./types/atomattr-react.d.ts"
+      ],
+      "atomattr/react-native": [
+        "./types/atomattr-react-native.d.ts"
+      ]
+    },
+    "types": [
+      "react",
+      "react-native",
+      "expo-splash-screen"
+    ]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.d.ts"
+  ]
+}
