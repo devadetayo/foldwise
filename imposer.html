@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imposer — Foldwise</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="assets/atomattr/dist/defaults.css">
+  <style>
+    .theme-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+  <script src="assets/atomattr/dist/atomattr.min.js" defer></script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = window.localStorage && window.localStorage.getItem('foldwise-theme');
+      var initialDark = stored ? stored === 'dark' : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.classList.toggle('dark', !!initialDark);
+      root.dataset.theme = initialDark ? 'dark' : 'light';
+      window.FoldTheme = {
+        get: function () { return root.classList.contains('dark') ? 'dark' : 'light'; },
+        set: function (next) {
+          var dark = next === 'dark';
+          root.classList.toggle('dark', dark);
+          root.dataset.theme = dark ? 'dark' : 'light';
+          if (window.localStorage) window.localStorage.setItem('foldwise-theme', dark ? 'dark' : 'light');
+          document.dispatchEvent(new CustomEvent('fold:themechange', { detail: dark ? 'dark' : 'light' }));
+        }
+      };
+      window.addEventListener('DOMContentLoaded', function () {
+        var api = window.AtomAttr || window.atomattr;
+        if (api && typeof api.startAtomAttr === 'function') { api.startAtomAttr(); }
+      });
+    })();
+  </script>
+</head>
+
+<body bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" display="flex" flex-col min-h="100vh" w="full" font="sans">
+
+  <!-- Header -->
+  <header display="flex" items="center" justify="between" gap="4" wrap px="4" md-px="10" py="4" border-bottom="2px solid #0b0b0c" dark-border-bottom="2px solid #ffffff">
+    <a href="index.html" display="flex" items="center" gap="3" text="#0b0b0c" dark-text="#ffffff">
+      <span display="grid" grid-cols="2" gap="1" w="6" h="6" aria-hidden="true">
+        <span bg="#00b7ff"></span><span bg="#ff2e93"></span><span bg="#ffd400"></span><span bg="#0b0b0c" dark-bg="#ffffff"></span>
+      </span>
+      <span text-size="xl" font-weight="800" tracking="-0.04em">Foldwise</span>
+    </a>
+
+    <!-- Controls: menu button (mobile only) + theme toggle -->
+    <div display="flex" items="center" gap="2" md-order="3">
+      <button id="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" md-display="none" px="3" py="1" cursor="pointer" font="mono" text-size="sm" font-weight="bold" bg="#ffd400" text="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff">MENU</button>
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" display="flex" items="center" justify="center" cursor="pointer" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff">
+        <span id="theme-icon" class="theme-icon-wrap ri-sun-line" text-size="lg" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <!-- Nav: hidden on mobile until toggled, always inline from md up -->
+    <nav id="main-nav" aria-label="Main navigation" hidden order="3" w="full" md-w="auto" md-order="2" md-display="flex" md-items="center" md-gap="1" font="mono" text-size="sm">
+      <a href="index.html" display="block" md-display="inline-block" px="3" py="2" md-py="1" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400" hover-text="#0b0b0c">Home</a>
+      <a href="imposer.html" display="block" md-display="inline-block" px="3" py="2" md-py="1" bg="#0b0b0c" text="#ffffff" dark-bg="#ffffff" dark-text="#0b0b0c">Imposer</a>
+      <a href="about.html" display="block" md-display="inline-block" px="3" py="2" md-py="1" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400" hover-text="#0b0b0c">About</a>
+      <a href="privacy.html" display="block" md-display="inline-block" px="3" py="2" md-py="1" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400" hover-text="#0b0b0c">Privacy</a>
+      <a href="terms.html" display="block" md-display="inline-block" px="3" py="2" md-py="1" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400" hover-text="#0b0b0c">Terms</a>
+    </nav>
+  </header>
+
+  <main grow="1" display="grid" grid-cols="1" lg-grid-cols="2" w="full">
+
+    <!-- LEFT: controls -->
+    <section display="flex" flex-col gap="8" p="4" md-p="10" border-right="2px solid #0b0b0c" dark-border-right="2px solid #ffffff">
+      <div display="flex" flex-col gap="3">
+        <span font="mono" text-size="sm" font-weight="bold" text="#ff2e93">IMPOSER</span>
+        <h1 text-size="clamp(2rem, 4vw, 3.25rem)" font-weight="800" tracking="-0.05em" line-height="1">Drop in a PDF. Get a print-ready booklet.</h1>
+      </div>
+
+      <!-- 01 PDF -->
+      <div display="flex" flex-col gap="3">
+        <div display="flex" items="center" gap="3">
+          <span display="flex" items="center" justify="center" w="8" h="8" bg="#0b0b0c" text="#ffffff" dark-bg="#ffffff" dark-text="#0b0b0c" font="mono" font-weight="bold">01</span>
+          <h2 text-size="lg" font-weight="bold">Your PDF</h2>
+        </div>
+        <label id="dropzone" for="file" display="flex" flex-col items="center" gap="2" p="8" text-align="center" cursor="pointer" bg="#fffbe0" dark-bg="#1c1a0d" hover-bg="#ffd400" dark-hover-bg="#3a3300" border="2px" border-style="dashed" border-color="#0b0b0c" dark-border-color="#ffffff">
+          <span id="dz-title" font-weight="bold" text-size="lg">Drop a PDF here, or click to browse</span>
+          <span text="#555555" dark-text="#a1a1aa" text-size="sm">PDF only. It stays on your device.</span>
+          <input id="file" type="file" accept="application/pdf,.pdf" sr-only>
+        </label>
+        <p id="file-info" font="mono" text-size="sm" text="#555555" dark-text="#a1a1aa"></p>
+      </div>
+
+      <!-- 02 Covers -->
+      <div display="flex" flex-col gap="3">
+        <div display="flex" items="center" gap="3">
+          <span display="flex" items="center" justify="center" w="8" h="8" bg="#0b0b0c" text="#ffffff" dark-bg="#ffffff" dark-text="#0b0b0c" font="mono" font-weight="bold">02</span>
+          <h2 text-size="lg" font-weight="bold">Covers</h2>
+        </div>
+
+        <div display="flex" flex-col gap="2">
+          <span text-size="sm" font-weight="bold">Preset</span>
+          <div id="cover-seg" display="flex" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff"></div>
+          <input id="cover-type" type="hidden" value="plain">
+          <div display="flex" items="center" gap="3" p="2" bg="#fffbe0" dark-bg="#1c1a0d" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff">
+            <button id="has-cover" type="button" role="switch" aria-checked="true" aria-label="Include cover pages" cursor="pointer" bg="#0b0b0c" dark-bg="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" border-radius="9999" w="12" h="7" relative>
+              <span id="has-cover-knob" display="block" w="4" h="4" bg="#ffffff" dark-bg="#0b0b0c" border-radius="9999" absolute left="2rem" top="50%" translate-y="-50%" transition="left .15s ease"></span>
+            </button>
+            <span text-size="sm" font-weight="bold">Include cover pages</span>
+          </div>
+          <p text-size="sm" text="#555555" dark-text="#a1a1aa">A preset only fills in the two fields below. You can edit front and back separately afterwards.</p>
+        </div>
+
+        <div id="cover-fields" display="grid" grid-cols="1" sm-grid-cols="2" gap="4">
+          <label display="flex" flex-col gap="2">
+            <span text-size="sm" font-weight="bold">Front cover page(s)</span>
+            <input id="front" type="text" inputmode="numeric" placeholder="e.g. 1" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff">
+          </label>
+          <label display="flex" flex-col gap="2">
+            <span text-size="sm" font-weight="bold">Back cover page(s)</span>
+            <input id="back" type="text" inputmode="numeric" placeholder="e.g. 26" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff">
+          </label>
+        </div>
+        <p id="cover-hint" text-size="sm" line-height="relaxed" text="#555555" dark-text="#a1a1aa">One page (26) is outside only. Two pages (25-26) are outside + inside. Mix freely, for example front 1-2 with back 26. Type “blank” for a cover with no page.</p>
+      </div>
+
+      <div display="flex" flex-col gap="3">
+        <div display="flex" items="center" gap="3">
+          <span display="flex" items="center" justify="center" w="8" h="8" bg="#0b0b0c" text="#ffffff" dark-bg="#ffffff" dark-text="#0b0b0c" font="mono" font-weight="bold">03</span>
+          <h2 text-size="lg" font-weight="bold">Sequence and binding</h2>
+        </div>
+        <label display="flex" flex-col gap="2">
+          <span text-size="sm" font-weight="bold">Unique inside pages in this sequence</span>
+          <div id="sequence-count-dd" relative w="full"><button id="sequence-count-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sequence-count-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="sequence-count-label">All remaining inside pages</span><span aria-hidden="true">⌄</span></button><div id="sequence-count-list" role="listbox" aria-label="All remaining inside pages" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"><button type="button" role="option" data-value="0" data-label="All remaining inside pages" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>All remaining inside pages</span><span data-check aria-hidden="true">✓</span></button><button type="button" role="option" data-value="4" data-label="4 pages" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>4 pages</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="8" data-label="8 pages" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>8 pages</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="16" data-label="16 pages" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>16 pages</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="custom" data-label="Custom count…" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Custom count…</span><span data-check aria-hidden="true" hidden>✓</span></button></div><input id="sequence-count" type="hidden" value="0"></div>
+        </label>
+        <label id="sequence-custom-wrap" hidden display="flex" flex-col gap="2"><span text-size="sm" font-weight="bold">Pages in sequence</span><input id="sequence-custom" type="number" min="1" step="1" value="4" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono"></label>
+        <div display="grid" grid-cols="1" sm-grid-cols="2" gap="3">
+          <label display="flex" flex-col gap="2">
+            <span text-size="sm" font-weight="bold">Use pages from</span>
+            <input id="page-start" type="number" min="1" step="1" value="1" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono">
+          </label>
+          <label display="flex" flex-col gap="2">
+            <span text-size="sm" font-weight="bold">through</span>
+            <input id="page-end" type="number" min="1" step="1" value="1" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono">
+          </label>
+        </div>
+        <label display="flex" flex-col gap="2">
+          <span text-size="sm" font-weight="bold">Binding / finishing method</span>
+          <div id="binding-method-dd" relative w="full"><button id="binding-method-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="binding-method-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="binding-method-label">Saddle stitch</span><span aria-hidden="true">⌄</span></button><div id="binding-method-list" role="listbox" aria-label="Saddle stitch" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"><button type="button" role="option" data-value="saddle-stitch" data-label="Saddle stitch" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Saddle stitch</span><span data-check aria-hidden="true">✓</span></button><button type="button" role="option" data-value="section-sewn" data-label="Section sewn" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Section sewn</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="perfect-bound" data-label="Perfect bound" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Perfect bound</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="side-stitch" data-label="Side stitch" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Side stitch</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="wire-o" data-label="Wire-O" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Wire-O</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="spiral" data-label="Spiral" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Spiral</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="comb" data-label="Comb" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Comb</span><span data-check aria-hidden="true" hidden>✓</span></button></div><input id="binding-method" type="hidden" value="saddle-stitch"></div>
+        </label>
+        <label id="layout-wrap" display="flex" flex-col gap="2" hidden>
+          <span text-size="sm" font-weight="bold">Layout · per-side positions</span>
+          <div id="layout-method-dd" relative w="full"><button id="layout-method-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="layout-method-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="layout-method-label">Cut & gather · 2 positions/side</span><span aria-hidden="true">⌄</span></button><div id="layout-method-list" role="listbox" aria-label="Page layout" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"><button type="button" role="option" data-value="folded-4up" data-label="2-up saddle · 2 positions/side · 4 pages/sheet" aria-selected="false" hidden font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>2-up saddle · 2 positions/side · 4 pages/sheet</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="folded-8up" data-label="4-up head-to-head · 4 positions/side · 8 pages/sheet" aria-selected="false" hidden font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>4-up head-to-head · 4 positions/side · 8 pages/sheet</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="folded-16up" data-label="8-up octavo · 8 positions/side · 16 pages/sheet" aria-selected="false" hidden font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>8-up octavo · 8 positions/side · 16 pages/sheet</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="folded-32up" data-label="16-up · 16 positions/side · 32 pages/sheet" aria-selected="false" hidden font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>16-up · 16 positions/side · 32 pages/sheet</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="cut-gather-2up" data-label="Cut & gather · 2 positions/side" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Cut & gather · 2 positions/side</span><span data-check aria-hidden="true">✓</span></button><button type="button" role="option" data-value="cut-gather-4up" data-label="Cut & gather · 4 positions/side" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Cut & gather · 4 positions/side</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="cut-gather-8up" data-label="Cut & gather · 8 positions/side" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Cut & gather · 8 positions/side</span><span data-check aria-hidden="true" hidden>✓</span></button><button type="button" role="option" data-value="cut-gather-16up" data-label="Cut & gather · 16 positions/side" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Cut & gather · 16 positions/side</span><span data-check aria-hidden="true" hidden>✓</span></button></div><input id="layout-method" type="hidden" value="cut-gather-2up"></div>
+          <span text-size="xs" text="#555555" dark-text="#a1a1aa">Folded page pairs run from the start and end of each section. 8-up carries 16 pages per sheet; 16-up carries 32. Cut-and-gather counts positions on each side.</span>
+        </label>
+        <label display="flex" flex-col gap="2">
+          <span id="signature-label-text" text-size="sm" font-weight="bold">Maximum sheets in each folded signature</span>
+          <div id="signature-dd" relative w="full">
+            <button id="signature-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="signature-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff">
+              <span id="signature-label">One signature (standard saddle stitch)</span><span aria-hidden="true">⌄</span>
+            </button>
+            <div id="signature-list" role="listbox" aria-label="Signature size" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff">
+              <button type="button" role="option" data-value="0" data-label="One signature (standard saddle stitch)" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>One signature (standard saddle stitch)</span><span data-check aria-hidden="true">✓</span></button>
+              <button type="button" role="option" data-value="2" data-label="2 sheets per section (8 pages)" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>2 sheets per section (8 pages)</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="4" data-label="4 sheets per section (16 pages)" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>4 sheets per section (16 pages)</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="8" data-label="8 sheets per section (32 pages)" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>8 sheets per section (32 pages)</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="12" data-label="12 sheets per section (48 pages)" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>12 sheets per section (48 pages)</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="16" data-label="16 sheets per section (64 pages)" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>16 sheets per section (64 pages)</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="custom" data-label="Custom…" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Custom…</span><span data-check aria-hidden="true" hidden>✓</span></button>
+            </div>
+            <input id="signature-sheets" type="hidden" value="4">
+          </div>
+        </label>
+        <label id="signature-custom-wrap" display="none" flex-col gap="2">
+          <span text-size="sm" font-weight="bold">Custom sheets per section (1–32)</span>
+          <input id="signature-custom" type="number" min="1" max="32" step="1" value="4" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono">
+        </label>
+        <p id="method-help" text-size="sm" line-height="relaxed" text="#555555" dark-text="#a1a1aa">A count is unique source pages, not sheets or signatures. Folded signatures are padded independently.</p>
+      </div>
+
+      <!-- 04 Size -->
+      <div display="flex" flex-col gap="3">
+        <div display="flex" items="center" gap="3">
+          <span display="flex" items="center" justify="center" w="8" h="8" bg="#0b0b0c" text="#ffffff" dark-bg="#ffffff" dark-text="#0b0b0c" font="mono" font-weight="bold">04</span>
+          <h2 text-size="lg" font-weight="bold">Page size</h2>
+        </div>
+        <label display="flex" flex-col gap="2">
+          <span text-size="sm" font-weight="bold">Size of each page</span>
+          <div id="size-dd" relative w="full">
+            <button id="size-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="size-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff"><span id="size-label">Same as my PDF</span><span aria-hidden="true">⌄</span></button>
+            <div id="size-list" role="listbox" aria-label="Page size" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff">
+              <button type="button" role="option" data-value="pdf" data-label="Same as my PDF" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Same as my PDF</span><span data-check aria-hidden="true">✓</span></button>
+              <button type="button" role="option" data-value="A6" data-label="A6" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>A6</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="A5" data-label="A5" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>A5</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="B5" data-label="B5" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>B5</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="A4" data-label="A4" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>A4</span><span data-check aria-hidden="true" hidden>✓</span></button>
+              <button type="button" role="option" data-value="custom" data-label="Custom" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Custom…</span><span data-check aria-hidden="true" hidden>✓</span></button>
+            </div>
+            <input id="page-size" type="hidden" value="pdf">
+          </div>
+        </label>
+        <div id="custom-size" hidden>
+          <div display="grid" grid-cols="2" gap="4">
+            <label display="flex" flex-col gap="2">
+              <span text-size="sm" font-weight="bold">Width (mm)</span>
+              <input id="custom-w" type="number" min="1" step="0.1" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff">
+            </label>
+            <label display="flex" flex-col gap="2">
+              <span text-size="sm" font-weight="bold">Height (mm)</span>
+              <input id="custom-h" type="number" min="1" step="0.1" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" focus-visible-outline="3px" focus-visible-outline-color="#00b7ff">
+            </label>
+          </div>
+        </div>
+        <p id="size-note" font="mono" text-size="sm" text="#555555" dark-text="#a1a1aa"></p>
+        <label display="flex" flex-col gap="2"><span text-size="sm" font-weight="bold">Press stock</span><div id="press-stock-dd" relative w="full"><button id="press-stock-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="press-stock-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="press-stock-label">Smallest fitting A stock</span><span aria-hidden="true">⌄</span></button><div id="press-stock-list" role="listbox" aria-label="Smallest fitting A stock" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"><button type="button" role="option" data-value="auto" data-label="Smallest fitting A stock" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Smallest fitting A stock</span><span data-check aria-hidden="true">✓</span></button><button type="button" role="option" data-value="custom" data-label="Custom press sheet" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Custom press sheet</span><span data-check aria-hidden="true" hidden>✓</span></button></div><input id="press-stock" type="hidden" value="auto"></div></label>
+        <div id="custom-stock-wrap" hidden display="grid" grid-cols="2" gap="3"><label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Sheet width (mm)</span><input id="stock-w" type="number" min="1" step="0.1" value="420" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777"></label><label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Sheet height (mm)</span><input id="stock-h" type="number" min="1" step="0.1" value="297" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777"></label></div>
+        <div display="grid" grid-cols="1" sm-grid-cols="3" gap="3"><label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Margin (mm)</span><input id="margin-mm" type="number" min="0" step="0.1" value="0" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777"></label><label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Gutter (mm)</span><input id="gutter-mm" type="number" min="0" step="0.1" value="0" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777"></label><label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Bleed clearance (mm)</span><input id="bleed-mm" type="number" min="0" step="0.1" value="0" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777"></label></div>
+        <label display="flex" flex-col gap="2"><span text-size="sm" font-weight="bold">Back-side rotation</span><div id="back-rotation-dd" relative w="full"><button id="back-rotation-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="back-rotation-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="back-rotation-label">Upright (0°)</span><span aria-hidden="true">⌄</span></button><div id="back-rotation-list" role="listbox" aria-label="Upright (0°)" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"><button type="button" role="option" data-value="0" data-label="Upright (0°)" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Upright (0°)</span><span data-check aria-hidden="true">✓</span></button><button type="button" role="option" data-value="180" data-label="Rotate 180°" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" text-align="left" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Rotate 180°</span><span data-check aria-hidden="true" hidden>✓</span></button></div><input id="back-rotation" type="hidden" value="0"></div></label>
+      </div>
+
+      <!-- Build -->
+      <div display="flex" flex-col gap="3">
+        <button id="build" type="button" w="full" px="6" py="4" text-size="lg" font-weight="bold" bg="#ff2e93" text="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff" cursor="pointer" disabled-opacity="50" disabled-cursor="not-allowed" disabled>Build booklet PDF</button>
+        <p id="error" role="alert" hidden p="4" font-weight="medium" bg="#ffe1e8" dark-bg="#3a0d1a" text="#9b0030" dark-text="#ff9db8" border="2px" border-style="solid" border-color="#9b0030"></p>
+      </div>
+    </section>
+
+    <!-- RIGHT: workspace -->
+    <section display="flex" flex-col gap="8" p="4" md-p="10" bg="#f0f0ec" dark-bg="#111113">
+
+      <!-- PDF preview -->
+      <div id="preview" hidden>
+        <div display="flex" flex-col gap="3">
+          <div display="flex" items="center" justify="between" gap="3">
+            <div display="flex" items="center" gap="3" min-w="0">
+              <span px="2" py="1" bg="#ffd400" text="#0b0b0c" font="mono" text-size="xs" font-weight="bold">SOURCE</span>
+              <span id="file-name" truncate font-weight="bold"></span>
+            </div>
+            <button id="remove-file" type="button" px="3" py="1" font="mono" text-size="sm" font-weight="bold" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" cursor="pointer" hover-bg="#ff2e93" hover-text="#0b0b0c">Remove</button>
+          </div>
+          <div bg="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="6px 6px 0 #0b0b0c" dark-box-shadow="6px 6px 0 #00b7ff">
+            <div
+              id="source-preview"
+              display="flex"
+              flex-col
+              gap="4"
+              bg="#ffffff"
+              dark-bg="#0b0b0c"
+              *border*="2px"
+              border-style="solid"
+              border-color="#0b0b0c"
+              dark-border-color="#ffffff"
+              p="4"
+            >
+              <div
+                display="flex"
+                items="center"
+                justify="between"
+                gap="3"
+              >
+                <button
+                  id="preview-prev"
+                  type="button"
+                  px="4"
+                  py="2"
+                  font-weight="bold"
+                  bg="#0b0b0c"
+                  text="#ffffff"
+                  dark-bg="#ffffff"
+                  dark-text="#0b0b0c"
+                  cursor="pointer"
+                >
+                  ←
+                </button>
+
+                <span
+                  id="preview-page-label"
+                  font="mono"
+                  font-weight="bold"
+                >
+                  Page 1 / 1
+                </span>
+
+                <button
+                  id="preview-next"
+                  type="button"
+                  px="4"
+                  py="2"
+                  font-weight="bold"
+                  bg="#0b0b0c"
+                  text="#ffffff"
+                  dark-bg="#ffffff"
+                  dark-text="#0b0b0c"
+                  cursor="pointer"
+                >
+                  →
+                </button>
+              </div>
+
+              <div
+                display="flex"
+                justify="center"
+                items="center"
+                min-h="96"
+                overflow="hidden"
+              >
+                <canvas
+                  id="preview-canvas"
+                  style="max-width:100%;height:auto;display:block;"
+                ></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="empty">
+        <div display="flex" flex-col gap="4" p="8" border="2px" border-style="dashed" border-color="#0b0b0c" dark-border-color="#ffffff">
+          <span font="mono" text-size="sm" font-weight="bold" text="#ff2e93">YOUR PLAN WILL APPEAR HERE</span>
+          <h2 text-size="2xl" font-weight="800" tracking="-0.03em">Nothing imposed yet.</h2>
+          <div display="flex" flex-col gap="2" font="mono" text-size="sm" text="#555555" dark-text="#a1a1aa">
+            <span>01 add a PDF</span>
+            <span>02 choose the covers</span>
+            <span>03 pick a page size</span>
+            <span>04 build, then print duplex</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="result" hidden>
+        <div display="flex" flex-col gap="6">
+          <div display="flex" items="center" gap="3">
+            <span px="2" py="1" bg="#00b7ff" text="#0b0b0c" font="mono" text-size="xs" font-weight="bold">RESULT</span>
+            <h2 text-size="2xl" font-weight="800" tracking="-0.03em">Your booklet</h2>
+          </div>
+          <div id="summary" display="grid" grid-cols="1" md-grid-cols="4" gap="3"></div>
+          <p id="summary-note" text="#555555" dark-text="#a1a1aa" line-height="relaxed"></p>
+          <div id="imposition-preview-controls" display="grid" grid-cols="1" sm-grid-cols="3" gap="3">
+            <label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Signature / form</span><div id="preview-group-dd" relative w="full"><button id="preview-group-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="preview-group-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="preview-group-label">Cover</span><span aria-hidden="true">⌄</span></button><div id="preview-group-list" role="listbox" aria-label="Cover" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"></div><input id="preview-group" type="hidden" value=""></div></label>
+            <label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Sheet</span><div id="preview-sheet-dd" relative w="full"><button id="preview-sheet-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="preview-sheet-list" display="flex" items="center" justify="between" w="full" px="4" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" font="mono" text-size="sm" cursor="pointer"><span id="preview-sheet-label">Sheet 1</span><span aria-hidden="true">⌄</span></button><div id="preview-sheet-list" role="listbox" aria-label="Sheet 1" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff"></div><input id="preview-sheet" type="hidden" value=""></div></label>
+            <label display="flex" flex-col gap="1"><span text-size="xs" font-weight="bold">Side</span><div id="preview-side-dd" relative w="full"><button id="preview-side-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="preview-side-list" display="flex" items="center" justify="between" w="full" px="3" py="2" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" border="1px" border-style="solid" border-color="#777777" font="mono"><span id="preview-side-label">Front / outside</span><span aria-hidden="true">⌄</span></button><div id="preview-side-list" role="listbox" aria-label="Side" hidden absolute z="20" top="calc(100% + 0.5rem)" left="0" right="0" p="1" bg="#ffffff" dark-bg="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff"><button type="button" role="option" data-value="0" data-label="Front / outside" aria-selected="true" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Front / outside</span><span data-check>✓</span></button><button type="button" role="option" data-value="1" data-label="Back / inside" aria-selected="false" font="mono" text-size="sm" display="flex" items="center" justify="between" w="full" px="3" py="3" bg="#ffffff" dark-bg="#0b0b0c" text="#0b0b0c" dark-text="#ffffff" hover-bg="#ffd400"><span>Back / inside</span><span data-check hidden>✓</span></button></div><input id="preview-side" type="hidden" value="0"></div></label>
+          </div>
+          <div id="sheets" display="grid" grid-cols="1" xl-grid-cols="2" gap="6"></div>
+          <a id="download" href="#" download="booklet.pdf" display="flex" items="center" justify="center" px="6" py="4" text-size="lg" font-weight="bold" bg="#ffd400" text="#0b0b0c" border="2px" border-style="solid" border-color="#0b0b0c" dark-border-color="#ffffff" box-shadow="5px 5px 0 #0b0b0c" dark-box-shadow="5px 5px 0 #ffffff">Download PDF</a>
+          <p text-size="sm" text="#555555" dark-text="#a1a1aa">Pages are embedded as vector content, not images, so text and line art stay sharp.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer px="4" md-px="10" py="6" display="flex" items="center" justify="between" gap="4" wrap border-top="2px solid #0b0b0c" dark-border-top="2px solid #ffffff" font="mono" text-size="sm">
+    <span font-weight="bold">Foldwise — booklet imposition in your browser.</span>
+    <nav aria-label="Footer navigation" display="flex" gap="4">
+      <a href="about.html" hover-text="#ff2e93">About</a>
+      <a href="privacy.html" hover-text="#ff2e93">Privacy</a>
+      <a href="terms.html" hover-text="#ff2e93">Terms</a>
+    </nav>
+  </footer>
+
+  <script src="assets/vendor/pdf.min.js"></script>
+  <script src="assets/vendor/pdf-lib.min.js"></script>
+  <script src="assets/js/impose.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>
